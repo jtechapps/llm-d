@@ -12,8 +12,9 @@ name: Nightly - Agentic API E2E (GKE GPU SGLang)
 # loop, WebSocket).
 
 on:
-  schedule:
-    - cron: '30 22 * * *'  # 22:30 UTC daily (staggered 30m after the vLLM lane at 22:00 UTC)
+  push:
+    branches:
+      - test-agentic-api-sglang-fork
   workflow_dispatch:
     inputs:
       skip_cleanup:
@@ -105,11 +106,10 @@ concurrency:
 
 jobs:
   nightly:
-    if: github.repository == 'llm-d/llm-d'
     uses: llm-d/llm-d-infra/.github/workflows/reusable-nightly-e2e-gke.yaml@main
     with:
       guide_name: agentic-api
-      namespace: llm-d-nightly-agentic-api-gke-gpu-sglang
+      namespace: llm-d-fork-agentic-api-gke-gpu-sglang
       # The smoke loop targets the guide's router (helm release agentic-api);
       # the validator targets agentic-api on its own.
       gateway_host: 'agentic-api-epp'
@@ -128,7 +128,7 @@ jobs:
       # before the smoke loop fires (reusable default is 180s).
       pod_readiness_delay: 60
       allow_gpu_preemption: true
-      llm_d_ref: ${{ github.ref }}
+      llm_d_ref: 'refs/pull/3157/head'
       skip_cleanup: ${{ github.event.inputs.skip_cleanup == 'true' || github.event.inputs.cleanup == 'false' }}
       pr_number: ${{ github.event.inputs.pr_number }}
       pr_repo: ${{ github.event.inputs.pr_repo }}
